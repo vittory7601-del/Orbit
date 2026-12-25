@@ -101,6 +101,9 @@ class GeminiLive(
     @Volatile private var expressionAt = 0L
     @Volatile private var expressionMs = EXPRESSION_MS
     @Volatile var emotionIntensity = 0.6f
+    @Volatile var mixedEmotion: MixedEmotion? = null
+    @Volatile var mixedSinceMs = 0L
+    @Volatile var heldEmotion = HeldEmotion(HeldState.NONE, 0L)
     @Volatile private var lastUserText = ""
     @Volatile private var lastEmotionVoiceAt = 0L
     var onEmotionSound: ((EmotionSound, Int) -> Unit)? = null
@@ -1462,6 +1465,9 @@ class GeminiLive(
                     val chosen = args.optString("expression").ifBlank { args.optString("name") }
                     val intensity = if (args.has("intensity")) args.optDouble("intensity", 0.6).toFloat() else null
                     val durationMs = when { args.has("durationMs") -> args.optInt("durationMs"); args.has("duration") -> args.optInt("duration"); else -> 0 }
+                    val secondary = EmotionLab.resolve(args.optString("secondary"))
+                    mixedEmotion = MixedEmotion(primary = EmotionLab.resolve(chosen) ?: Emotion.NEUTRAL, secondary = secondary, primaryWeight = args.optDouble("primaryWeight", 0.7).toFloat(), secondaryWeight = args.optDouble("secondaryWeight", 0.3).toFloat(), intensity = ((intensity ?: 0.6f) * 100).toInt(), durationMs = if (durationMs > 0) durationMs.toLong() else 3000L, speed = args.optDouble("speed", 1.0).toFloat(), fadeMs = args.optLong("fadeMs", 600L), returnToNeutral = args.optBoolean("returnToNeutral", true)).resolved()
+                    mixedSinceMs = System.currentTimeMillis()
                     if (chosen in EMOTION_EXPRESS_NAMES && settings.expressions) {
                         if (settings.emotionEnabled && emotions != null) applyEmotionResult(emotions.requestFromGemini(chosen, intensity?.let { (it * 100).toInt() }, durationMs.takeIf { it > 0 }?.toLong(), System.currentTimeMillis()))
                         else showExpression(chosen, if (durationMs > 0) durationMs else MOVE_MS[chosen] ?: EXPRESSION_MS, intensity ?: 0.6f)
