@@ -126,27 +126,27 @@ data class Lab3dGeometry(
 
     companion object {
         fun compute(): Lab3dGeometry {
-            val screen = Lab3dRect(0.205f, 0.145f, 0.795f, 0.405f)
+            val screen = Lab3dRect(0.268f, 0.088f, 0.732f, 0.347f)
             return Lab3dGeometry(
-                character = Lab3dRect(0.035f, 0.035f, 0.965f, 0.975f),
-                head = Lab3dRect(0.145f, 0.045f, 0.855f, 0.475f),
-                darkFrame = Lab3dRect(0.175f, 0.105f, 0.825f, 0.445f),
+                character = Lab3dRect(0.040f, 0.020f, 0.960f, 0.980f),
+                head = Lab3dRect(0.215f, 0.035f, 0.785f, 0.400f),
+                darkFrame = Lab3dRect(0.245f, 0.065f, 0.755f, 0.370f),
                 screen = screen,
-                torso = Lab3dRect(0.315f, 0.475f, 0.685f, 0.735f),
-                leftArm = Lab3dRect(0.055f, 0.505f, 0.345f, 0.600f),
-                rightArm = Lab3dRect(0.655f, 0.505f, 0.945f, 0.600f),
-                leftLeg = Lab3dRect(0.335f, 0.700f, 0.485f, 0.965f),
-                rightLeg = Lab3dRect(0.515f, 0.700f, 0.665f, 0.965f),
-                eyeCenterY = 0.275f,
-                eyeOffsetX = 0.145f,
-                eyeRadiusX = 0.052f,
-                eyeRadiusY = 0.062f,
-                noseCenterY = 0.335f,
-                mouth = Lab3dRect(0.425f, 0.355f, 0.575f, 0.392f),
-                leftEffectCenterX = 0.245f,
-                rightEffectCenterX = 0.755f,
-                effectCenterY = 0.205f,
-                effectRadius = 0.030f
+                torso = Lab3dRect(0.360f, 0.415f, 0.640f, 0.645f),
+                leftArm = Lab3dRect(0.040f, 0.475f, 0.360f, 0.550f),
+                rightArm = Lab3dRect(0.640f, 0.475f, 0.960f, 0.550f),
+                leftLeg = Lab3dRect(0.405f, 0.665f, 0.475f, 0.975f),
+                rightLeg = Lab3dRect(0.525f, 0.665f, 0.595f, 0.975f),
+                eyeCenterY = 0.190f,
+                eyeOffsetX = 0.102f,
+                eyeRadiusX = 0.050f,
+                eyeRadiusY = 0.058f,
+                noseCenterY = 0.240f,
+                mouth = Lab3dRect(0.425f, 0.280f, 0.575f, 0.320f),
+                leftEffectCenterX = 0.335f,
+                rightEffectCenterX = 0.665f,
+                effectCenterY = 0.230f,
+                effectRadius = 0.034f
             )
         }
     }
