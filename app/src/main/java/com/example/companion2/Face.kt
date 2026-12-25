@@ -146,7 +146,8 @@ fun Face(
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
-    onSwipe: (Int) -> Unit  // a stroke across the eyes: -1 = right to left, 1 = left to right
+    onSwipe: (Int) -> Unit  // a stroke across the eyes: -1 = right to left, 1 = left to right,
+    emotions: EmotionController? = null
 ) {
     // Today's occasion (birthday, holiday), shown for a while at start-up and when you arrive
     val startedAt = remember { System.currentTimeMillis() }
@@ -450,9 +451,19 @@ fun Face(
 
             // The expression or idle move shapes the pose (see Expressions.kt)
             // Pose order: operational mood first, then emotion blend, then the legacy move.
-            val emotionBlend = if (emotionState != null && emotionState.current != Emotion.NEUTRAL) (gemini.emotionIntensity * settings.emotionAnimationIntensity).coerceIn(0f, 1.5f) else 0f
+            val mixed = gemini.mixedEmotion?.resolved()
+            val mixedEnvelope = mixed?.envelope(clock - gemini.mixedSinceMs) ?: 0f
+            val emotionBlend = if (emotionState != null && emotionState.current != Emotion.NEUTRAL) (gemini.emotionIntensity * settings.emotionAnimationIntensity * (0.4f + 0.6f * mixedEnvelope)).coerceIn(0f, 1.5f) else 0f
             if (emotionBlend > 0f) { targetGrow = 1f + (targetGrow - 1f) * (1f + 0.25f * emotionBlend); targetGlow *= 1f + 0.15f * emotionBlend }
+            if (mixed != null && mixedEnvelope > 0f) { val mp = mixed.pose(); targetGrow *= 1f + (mp.grow - 1f) * mixedEnvelope * 0.5f; targetSquint = (targetSquint + mp.squint * mixedEnvelope * 0.4f).coerceIn(0f, 1f) }
+            val heldState = when (mood) { Mood.LISTENING -> HeldState.LISTEN; Mood.SPEAKING -> HeldState.SPEAK; else -> HeldState.NONE }
+            if (gemini.heldEmotion.state != heldState) gemini.heldEmotion = HeldEmotion(heldState, clock)
+            val heldWeight = gemini.heldEmotion.poseWeight(clock)
+            if (heldState == HeldState.LISTEN) targetGrow *= 1f + 0.06f * heldWeight else if (heldState == HeldState.SPEAK) targetGlow *= 1f + 0.08f * heldWeight
+            val blinkBrow = blinkBrowFor(mixed?.primary ?: emotionState?.current ?: Emotion.NEUTRAL, mixed?.intensity ?: 60)
+            targetSquint = (targetSquint + blinkBrow.browRaise * 0.08f).coerceIn(0f, 1f)
             val pose = Pose(targetGrow, targetSquint, targetGlow)
+            if (emotionState != null) applyEmotionSnapshot(pose, emotionState, clock)
             if (shown != null) MOVES[shown.first]?.invoke(shown.second, pose)
             targetGrow = pose.grow
             targetSquint = pose.squint
