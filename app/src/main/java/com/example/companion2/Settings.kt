@@ -117,7 +117,7 @@ fun reminderDue(what: String) = "(A reminder the person asked you for is due rig
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("companion_settings", Context.MODE_PRIVATE)
 
-    var apiKey by secret("apiKey")                    // sealed with the Keystore; blank = local.properties key
+    init { if (!prefs.getBoolean("robottinoLab3dResetV1", false)) { prefs.edit { putBoolean("robottinoLab3dEnabled", false); putBoolean("robottinoLab3dResetV1", true) } } }; var apiKey by secret("apiKey")                    // sealed with the Keystore; blank = local.properties key
     var voice by text("voice", "Puck")
     var personality by text("personality", DEFAULT_PERSONALITY)
     var companionName by text("companionName", "Orbit")  // what it's called
@@ -471,7 +471,7 @@ var faceChoice by text("faceChoice", OrbitFaceChoice.ROBOTTINO_LAB.id)
     var labFaceMode by text("labFaceMode", LabFaceMode.CON_VISO.id)
     var labPaletteId by text("labPaletteId", LabSkinPalette.DEFAULT.id)
     var labPaletteCustomHex by text("labPaletteCustomHex", "")
-    var robottinoLab3dEnabled by switch("robottinoLab3dEnabled", true)
+    var robottinoLab3dEnabled by switch("robottinoLab3dEnabled", false)
 
     fun labFaceSettings(): LabFaceSettings = LabFaceSettings(
         choice = OrbitFaceChoice.fromId(faceChoice),
