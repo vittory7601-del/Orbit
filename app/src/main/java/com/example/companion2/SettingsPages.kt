@@ -73,7 +73,18 @@ fun EmotionSettingsPage(settings: Settings, emotions: EmotionController?, onPrev
 
 @Composable
 fun RobottinoLabSettingsPageSection(settings: Settings, onPreviewFace: () -> Unit) {
+    RobottinoLab3dSettingsSection(
+
+        settings = settings.lab3dSettings(),
+
+        onSettingsChange = { settings.applyLab3dSettings(it) },
+
+        onPreviewFace = onPreviewFace,
+
+    )
+
     RobottinoLabSettingsSection(
+
         settings = settings.labFaceSettings(),
         onSettingsChange = { settings.applyLabFaceSettings(it) },
         onPreviewFace = onPreviewFace,
