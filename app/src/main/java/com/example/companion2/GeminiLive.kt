@@ -256,13 +256,13 @@ class GeminiLive(
         lastActivity = System.currentTimeMillis()
     }
 
-    fun applyEmotionResult(result: EmotionRequestResult) {
+    fun applyEmotionResult(result: EmotionIntegrationResult) {
         when (result) {
-            is EmotionRequestResult.EmotionApplied -> {
-                showExpression(result.decision.expression, result.decision.durationMs.toInt(), result.decision.intensity / 100f)
-                result.soundToPlay?.let { onEmotionSound?.invoke(it, result.decision.intensity) }
+            is EmotionIntegrationResult.EmotionApplied -> {
+                val active = (result.decision as? EmotionDecision.Accepted)?.active; if (active != null) showExpression(emotionToExpression(active.emotion), active.durationMs.toInt(), active.intensity / 100f)
+                if (active != null) onEmotionSound?.invoke(result.soundToPlay, active.intensity)
             }
-            is EmotionRequestResult.LegacyGesture -> showExpression(result.name, result.durationMs.toInt(), result.intensity / 100f)
+            is EmotionIntegrationResult.LegacyGesture -> showExpression(result.name, result.durationMs.toInt(), result.intensity / 100f)
             else -> Unit
         }
     }
@@ -1247,7 +1247,7 @@ class GeminiLive(
                     "properties", JSONObject().put(
                         "expression", JSONObject()
                             .put("type", "string")
-                            .put("enum", JSONArray(EXPRESSIONS))
+                            .put("enum", JSONArray(EMOTION_EXPRESS_NAMES))
                     ).put("intensity", JSONObject().put("type", "number").put("description", "Optional strength from 0 to 1")).put("durationMs", JSONObject().put("type", "integer").put("description", "Optional duration in milliseconds"))
                 )
                 .put("required", JSONArray().put("expression"))
@@ -1462,7 +1462,7 @@ class GeminiLive(
                     val chosen = args.optString("expression").ifBlank { args.optString("name") }
                     val intensity = if (args.has("intensity")) args.optDouble("intensity", 0.6).toFloat() else null
                     val durationMs = when { args.has("durationMs") -> args.optInt("durationMs"); args.has("duration") -> args.optInt("duration"); else -> 0 }
-                    if (chosen in EXPRESSIONS && settings.expressions) {
+                    if (chosen in EMOTION_EXPRESS_NAMES && settings.expressions) {
                         if (settings.emotionEnabled && emotions != null) applyEmotionResult(emotions.requestFromGemini(chosen, intensity?.let { (it * 100).toInt() }, durationMs.takeIf { it > 0 }?.toLong(), System.currentTimeMillis()))
                         else showExpression(chosen, if (durationMs > 0) durationMs else MOVE_MS[chosen] ?: EXPRESSION_MS, intensity ?: 0.6f)
                     }
