@@ -471,6 +471,7 @@ var faceChoice by text("faceChoice", OrbitFaceChoice.ROBOTTINO_LAB.id)
     var labFaceMode by text("labFaceMode", LabFaceMode.CON_VISO.id)
     var labPaletteId by text("labPaletteId", LabSkinPalette.DEFAULT.id)
     var labPaletteCustomHex by text("labPaletteCustomHex", "")
+    var robottinoLab3dEnabled by switch("robottinoLab3dEnabled", true)
 
     fun labFaceSettings(): LabFaceSettings = LabFaceSettings(
         choice = OrbitFaceChoice.fromId(faceChoice),
@@ -485,6 +486,12 @@ var faceChoice by text("faceChoice", OrbitFaceChoice.ROBOTTINO_LAB.id)
         labFaceMode = normalized.mode.id
         labPaletteId = normalized.paletteId
         labPaletteCustomHex = normalized.customPaletteHex.orEmpty()
+    }
+
+    fun lab3dSettings(): Lab3dSettings = Lab3dSettings(enabled = robottinoLab3dEnabled)
+
+    fun applyLab3dSettings(value: Lab3dSettings) {
+        robottinoLab3dEnabled = value.enabled
     }
 
 // The eye look as a short text code, to share with other Orbit owners
