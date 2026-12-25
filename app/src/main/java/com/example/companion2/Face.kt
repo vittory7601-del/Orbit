@@ -148,11 +148,10 @@ fun Face(
     onLongPress: () -> Unit,
     emotions: EmotionController? = null,
     onSwipe: (Int) -> Unit = {},
-    stroke: () -> Unit = {},
 ) {
     val labSettings = settings.labFaceSettings()
     if (labSettings.choice != OrbitFaceChoice.ROBOTTINO_LAB || emotions == null) {
-        OrbitOriginalFace(tracker, mic, gemini, settings, neck, sounds, weather, music, player, isAsleep, isPrivate, isDozing, isNight, isWarm, isOffline, onTap, onDoubleTap, onLongPress, emotions, onSwipe, stroke)
+        OrbitOriginalFace(tracker, mic, gemini, settings, neck, sounds, weather, music, player, isAsleep, isPrivate, isDozing, isNight, isWarm, isOffline, onTap, onDoubleTap, onLongPress, emotions, onSwipe)
         return
     }
     var clock by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -161,7 +160,7 @@ fun Face(
     val resting = isAsleep() || isPrivate() || isDozing()
     val snapshot = if (resting) ticked.copy(current = Emotion.RESTING, pose = Emotion.RESTING.pose, intensity = 60) else ticked
     val mixed = if (resting) null else gemini.mixedEmotion?.resolved()
-    val mixedWeight = mixed?.let { (it.intensity / 100f).coerceIn(0f, 1f) } ?: 0f
+    val mixedWeight = mixed?.let { it.envelope(clock - gemini.mixedSinceMs) * (it.intensity / 100f).coerceIn(0f, 1f) } ?: 0f
     androidx.compose.foundation.layout.Box(
         Modifier.fillMaxSize().pointerInput(onTap, onDoubleTap, onLongPress) {
             androidx.compose.foundation.gestures.detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
