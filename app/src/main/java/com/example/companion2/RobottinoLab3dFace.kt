@@ -132,7 +132,7 @@ fun RobottinoLab3dFace(
             // Arms are below the screen by geometry and can never cover the mask.
             drawLab3dArm(
                 shoulder = Offset(x(0.375f), y(0.512f)),
-                hand = Offset(x(0.085f), y(0.555f)),
+                hand = Offset(x(0.072f), y(0.512f)),
                 angleDeg = body.leftArmDeg,
                 brush = sideBrush,
                 s = ::s,
@@ -140,7 +140,7 @@ fun RobottinoLab3dFace(
             )
             drawLab3dArm(
                 shoulder = Offset(x(0.625f), y(0.512f)),
-                hand = Offset(x(0.915f), y(0.555f)),
+                hand = Offset(x(0.928f), y(0.512f)),
                 angleDeg = body.rightArmDeg,
                 brush = sideBrush,
                 s = ::s,
