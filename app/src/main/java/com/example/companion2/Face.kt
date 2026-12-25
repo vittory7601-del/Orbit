@@ -129,13 +129,14 @@ class FaceTracker {
 @Composable
 fun Face(
     tracker: FaceTracker,
-    mic: MicLevel,
+    mic: Microphone,
     gemini: GeminiLive,
     settings: Settings,
     neck: Neck,
     sounds: Sounds,
-    weather: Weather?,
-    music: MusicControl,
+    weather: Weather,
+    music: MusicSense,
+    player: MusicControl,
     isAsleep: () -> Boolean,
     isPrivate: () -> Boolean,
     isDozing: () -> Boolean,
@@ -146,11 +147,12 @@ fun Face(
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
     emotions: EmotionController? = null,
-    stroke: (Int) -> Unit = {},
+    onSwipe: (Int) -> Unit = {},
+    stroke: () -> Unit = {},
 ) {
     val labSettings = settings.labFaceSettings()
     if (labSettings.choice != OrbitFaceChoice.ROBOTTINO_LAB || emotions == null) {
-        OrbitOriginalFace(tracker, mic, gemini, settings, neck, sounds, weather, music, isAsleep, isPrivate, isDozing, isNight, isWarm, isOffline, onTap, onDoubleTap, onLongPress, emotions, stroke)
+        OrbitOriginalFace(tracker, mic, gemini, settings, neck, sounds, weather, music, player, isAsleep, isPrivate, isDozing, isNight, isWarm, isOffline, onTap, onDoubleTap, onLongPress, emotions, onSwipe, stroke)
         return
     }
     var clock by remember { mutableStateOf(System.currentTimeMillis()) }
