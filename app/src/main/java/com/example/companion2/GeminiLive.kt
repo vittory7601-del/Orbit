@@ -262,10 +262,10 @@ class GeminiLive(
     fun applyEmotionResult(result: EmotionIntegrationResult) {
         when (result) {
             is EmotionIntegrationResult.EmotionApplied -> {
-                val active = (result.decision as? EmotionDecision.Accepted)?.active; if (active != null) showExpression(emotionToExpression(active.emotion), active.durationMs.toInt(), active.intensity / 100f)
+                val active = (result.decision as? EmotionDecision.Accepted)?.active; if (active != null) showExpression(active.emotion.id, active.durationMs.toInt(), active.intensity / 100f)
                 if (active != null) onEmotionSound?.invoke(result.soundToPlay, active.intensity)
             }
-            is EmotionIntegrationResult.LegacyGesture -> showExpression(result.name, result.durationMs.toInt(), result.intensity / 100f)
+            is EmotionIntegrationResult.LegacyGesture -> showExpression(result.name, (result.durationMs ?: 3000L).toInt())
             else -> Unit
         }
     }
