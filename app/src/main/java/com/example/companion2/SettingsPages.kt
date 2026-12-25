@@ -68,6 +68,16 @@ fun EmotionSettingsPage(settings: Settings, emotions: EmotionController?, onPrev
         onPreviewEmotion = onPreviewEmotion,
         onPreviewOperationalState = { operational -> Mood.entries.firstOrNull { it.name == operational.name }?.let { emotions?.setOperationalMood(it, System.currentTimeMillis()) } }
     )
+    RobottinoLabSettingsPageSection(settings, onPreviewFace)
+}
+
+@Composable
+fun RobottinoLabSettingsPageSection(settings: Settings, onPreviewFace: () -> Unit) {
+    RobottinoLabSettingsSection(
+        settings = settings.labFaceSettings(),
+        onSettingsChange = { settings.applyLabFaceSettings(it) },
+        onPreviewFace = onPreviewFace,
+    )
 }
 
 @Composable
