@@ -36,8 +36,8 @@ import kotlin.math.sin
 fun RobottinoLab3dFace(
     snapshot: EmotionSnapshot,
     settings: LabFaceSettings,
-    lab3dSettings: Lab3dSettings = Lab3dSettings.DEFAULT,
     modifier: Modifier = Modifier,
+    lab3dSettings: Lab3dSettings = Lab3dSettings.DEFAULT,
     secondary: Emotion? = null,
     primaryWeight: Float = 1f,
     secondaryWeight: Float = 0f,
