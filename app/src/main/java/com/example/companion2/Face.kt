@@ -158,7 +158,7 @@ fun Face(
     LaunchedEffect(Unit) { while (true) { clock = System.currentTimeMillis(); delay(33L) } }
     val ticked = emotions.tick(clock)
     val resting = isAsleep() || isPrivate() || isDozing()
-    val snapshot = if (resting) ticked.copy(current = Emotion.RESTING) else ticked
+    val snapshot = if (resting) ticked.copy(current = Emotion.SLEEPY, operationalState = OperationalState.RESTING, pose = OperationalState.RESTING.pose, intensity = 60) else ticked
     val mixed = if (resting) null else gemini.mixedEmotion?.resolved()
     val mixedWeight = mixed?.let { it.envelope(clock - gemini.mixedSinceMs) * (it.intensity / 100f).coerceIn(0f, 1f) } ?: 0f
     Box(
