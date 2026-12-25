@@ -477,7 +477,8 @@ class MainActivity : ComponentActivity() {
                                 closeSettings()
                                 lifecycleScope.launch { delay(700); gemini.applyEmotionResult(emotions.requestLocal(EmotionRequest(emotion, intensity = 70, source = "preview"), nowMs = System.currentTimeMillis())) }
                             },
-                            onClose = { closeSettings() }
+                            onPreviewFace = { closeSettings() },
+                        onClose = { closeSettings() }
                     )
                 } else {
                     Face(
