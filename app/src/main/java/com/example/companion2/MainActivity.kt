@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
     private val mic = Microphone()
     private lateinit var settings: Settings
     private lateinit var gemini: GeminiLive
+    private lateinit var emotions: EmotionController
     private lateinit var wake: WakeWord
     private lateinit var life: InnerLife
     private lateinit var neck: Neck
@@ -165,10 +166,12 @@ class MainActivity : ComponentActivity() {
         ConvoLog.init(filesDir)
         ConvoLog.enabled = settings.convoLogOn
         // Test builds may fall back to your own key from local.properties; published builds never do
+        emotions = EmotionController(EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds))
         gemini = GeminiLive(
             settings,
             if (BuildConfig.DEBUG) BuildConfig.GEMINI_API_KEY else "",
-            getSystemService(AudioManager::class.java)
+            getSystemService(AudioManager::class.java),
+            emotions
         )
         cameraExecutor = Executors.newSingleThreadExecutor()
 
@@ -186,6 +189,7 @@ class MainActivity : ComponentActivity() {
 
         // Its little sounds (made in code), and the weather for the eyes
         sounds = Sounds(settings)
+        gemini.onEmotionSound = { sound, intensity -> if (settings.emotionEnabled) sounds.playEmotion(sound, intensity, settings.emotionSounds) }
         weather = Weather(settings)
         // Orbit Desk on your computer, so it can look at your screen when you ask
         desk = DeskLink(settings)
@@ -402,6 +406,10 @@ class MainActivity : ComponentActivity() {
                 if (gemini.active) player.duck() else if (now - maybeCalledAt > 3000) player.unduck()
                 // GLaDOS mode switched on or off: turn the screen over, then the cameras
                 applyHanging()
+                if (settings.emotionEnabled && !asleep && !showSettings) {
+                    emotions.updateSettings(EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds))
+                    emotions.maybeSpontaneous(nowMs = System.currentTimeMillis(), conversationActive = gemini.active, sleeping = asleep || dozing())?.let { gemini.applyEmotionResult(it) }
+                }
                 delay(1000)
             }
         }
@@ -464,7 +472,12 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         },
-                        onClose = { closeSettings() }
+                        emotions = emotions,
+                            onPreviewEmotion = { emotion ->
+                                closeSettings()
+                                lifecycleScope.launch { delay(700); gemini.applyEmotionResult(emotions.requestLocal(EmotionRequest(emotion, intensity = 70, source = "preview"), nowMs = System.currentTimeMillis())) }
+                            },
+                            onClose = { closeSettings() }
                     )
                 } else {
                     Face(
@@ -507,7 +520,8 @@ class MainActivity : ComponentActivity() {
                             gemini.stop()
                             showSettings = true
                         },
-                        onSwipe = { direction -> swiped(direction) }
+                        onSwipe = { direction -> swiped(direction) },
+                        emotions = emotions
                     )
                 }
             }
