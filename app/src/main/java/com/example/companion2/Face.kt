@@ -158,12 +158,12 @@ fun Face(
     LaunchedEffect(Unit) { while (true) { clock = System.currentTimeMillis(); delay(33L) } }
     val ticked = emotions.tick(clock)
     val resting = isAsleep() || isPrivate() || isDozing()
-    val snapshot = if (resting) ticked.copy(current = Emotion.RESTING, pose = Emotion.RESTING.pose, intensity = 60) else ticked
+    val snapshot = if (resting) ticked.copy(current = Emotion.RESTING) else ticked
     val mixed = if (resting) null else gemini.mixedEmotion?.resolved()
     val mixedWeight = mixed?.let { it.envelope(clock - gemini.mixedSinceMs) * (it.intensity / 100f).coerceIn(0f, 1f) } ?: 0f
-    androidx.compose.foundation.layout.Box(
+    Box(
         Modifier.fillMaxSize().pointerInput(onTap, onDoubleTap, onLongPress) {
-            androidx.compose.foundation.gestures.detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
+            detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
         }
     ) {
         RobottinoLabFace(
