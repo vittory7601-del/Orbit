@@ -131,7 +131,7 @@ fun RobottinoLab3dFace(
 
             // Arms are below the screen by geometry and can never cover the mask.
             drawLab3dArm(
-                shoulder = Offset(x(0.345f), y(0.545f)),
+                shoulder = Offset(x(0.375f), y(0.512f)),
                 hand = Offset(x(0.085f), y(0.555f)),
                 angleDeg = body.leftArmDeg,
                 brush = sideBrush,
@@ -139,7 +139,7 @@ fun RobottinoLab3dFace(
                 left = true
             )
             drawLab3dArm(
-                shoulder = Offset(x(0.655f), y(0.545f)),
+                shoulder = Offset(x(0.625f), y(0.512f)),
                 hand = Offset(x(0.915f), y(0.555f)),
                 angleDeg = body.rightArmDeg,
                 brush = sideBrush,
@@ -156,7 +156,7 @@ fun RobottinoLab3dFace(
                 color = Color(0xFF111827).copy(alpha = 0.18f),
                 topLeft = Offset(x(g.head.left + 0.012f), y(g.head.top + 0.018f)),
                 size = Size(s(g.head.width), s(g.head.height)),
-                cornerRadius = CornerRadius(s(0.105f), s(0.105f))
+                cornerRadius = CornerRadius(s(0.060f), s(0.060f))
             )
             drawRoundRect(
                 brush = Brush.verticalGradient(
@@ -166,7 +166,7 @@ fun RobottinoLab3dFace(
                 ),
                 topLeft = Offset(x(g.head.left), y(g.head.top)),
                 size = Size(s(g.head.width), s(g.head.height)),
-                cornerRadius = CornerRadius(s(0.105f), s(0.105f))
+                cornerRadius = CornerRadius(s(0.060f), s(0.060f))
             )
             drawRoundRect(
                 color = Color.White.copy(alpha = 0.72f),
@@ -184,7 +184,7 @@ fun RobottinoLab3dFace(
                 ),
                 topLeft = Offset(x(g.darkFrame.left), y(g.darkFrame.top)),
                 size = Size(s(g.darkFrame.width), s(g.darkFrame.height)),
-                cornerRadius = CornerRadius(s(0.085f), s(0.085f))
+                cornerRadius = CornerRadius(s(0.050f), s(0.050f))
             )
             drawRoundRect(
                 color = Color.White.copy(alpha = 0.18f),
@@ -213,7 +213,7 @@ fun RobottinoLab3dFace(
                 color = Color(0xFF8B7CFF).copy(alpha = 0.55f * body.screenGlow.coerceIn(0.45f, 1f)),
                 topLeft = Offset(x(g.screen.left), y(g.screen.top)),
                 size = Size(s(g.screen.width), s(g.screen.height)),
-                cornerRadius = CornerRadius(s(0.070f), s(0.070f)),
+                cornerRadius = CornerRadius(s(0.040f), s(0.040f)),
                 style = Stroke(width = s(0.006f))
             )
         }
@@ -268,7 +268,7 @@ private fun DrawScope.drawLab3dArm(
             brush = brush,
             start = shoulder,
             end = hand,
-            strokeWidth = s(0.082f),
+            strokeWidth = s(0.058f),
             cap = StrokeCap.Round
         )
         drawLine(
@@ -281,8 +281,8 @@ private fun DrawScope.drawLab3dArm(
         // Soft mitten hand with a small inner thumb.
         drawOval(
             brush = brush,
-            topLeft = Offset(hand.x - s(0.045f), hand.y - s(0.043f)),
-            size = Size(s(0.090f), s(0.086f))
+            topLeft = Offset(hand.x - s(0.031f), hand.y - s(0.030f)),
+            size = Size(s(0.062f), s(0.060f))
         )
         val thumbX = hand.x + if (left) s(0.030f) else -s(0.030f)
         drawOval(
@@ -303,33 +303,33 @@ private fun DrawScope.drawLab3dTorso(
 ) {
     val breath = (body.breathScale - 1f) * 0.35f
     val torso = Path().apply {
-        moveTo(x(0.355f - breath), y(0.478f))
-        cubicTo(x(0.315f - breath), y(0.545f), x(0.320f - breath), y(0.680f), x(0.385f), y(0.725f))
-        cubicTo(x(0.440f), y(0.752f), x(0.560f), y(0.752f), x(0.615f), y(0.725f))
-        cubicTo(x(0.680f + breath), y(0.680f), x(0.685f + breath), y(0.545f), x(0.645f + breath), y(0.478f))
-        cubicTo(x(0.565f), y(0.455f), x(0.435f), y(0.455f), x(0.355f - breath), y(0.478f))
+        moveTo(x(0.395f - breath), y(0.418f))
+        cubicTo(x(0.360f - breath), y(0.475f), x(0.365f - breath), y(0.600f), x(0.400f), y(0.640f))
+        cubicTo(x(0.445f), y(0.660f), x(0.555f), y(0.660f), x(0.600f), y(0.640f))
+        cubicTo(x(0.635f + breath), y(0.600f), x(0.640f + breath), y(0.475f), x(0.605f + breath), y(0.418f))
+        cubicTo(x(0.550f), y(0.400f), x(0.450f), y(0.400f), x(0.395f - breath), y(0.418f))
         close()
     }
     drawPath(torso, brush)
     drawOval(
         color = Color.White.copy(alpha = 0.50f),
-        topLeft = Offset(x(0.375f), y(0.505f)),
-        size = Size(s(0.075f), s(0.150f))
+        topLeft = Offset(x(0.405f), y(0.445f)),
+        size = Size(s(0.060f), s(0.110f))
     )
 
     // Discreet >-- chest symbol, softly embossed/glowing.
     val symbolColor = Color(0xFF8B7CFF).copy(alpha = 0.28f + body.chestGlow * 0.48f)
     val triangle = Path().apply {
-        moveTo(x(0.445f), y(0.580f))
-        lineTo(x(0.490f), y(0.610f))
-        lineTo(x(0.445f), y(0.640f))
+        moveTo(x(0.445f), y(0.500f))
+        lineTo(x(0.490f), y(0.530f))
+        lineTo(x(0.445f), y(0.560f))
         close()
     }
     drawPath(triangle, symbolColor)
     listOf(0.515f, 0.565f).forEach { left ->
         drawRoundRect(
             color = symbolColor,
-            topLeft = Offset(x(left), y(0.603f)),
+            topLeft = Offset(x(left), y(0.523f)),
             size = Size(s(0.032f), s(0.012f)),
             cornerRadius = CornerRadius(s(0.006f), s(0.006f))
         )
