@@ -411,6 +411,8 @@ fun Face(
             sleepZ += ((if (mood == Mood.ASLEEP) 1f else 0f) - sleepZ) * 0.04f
 
             // Expression from Gemini or its own habits (not while asleep; only a yawn while dozing)
+            if (settings.emotionEnabled) emotions?.setOperationalMood(mood, clock)
+            val emotionState = if (settings.emotionEnabled) emotions?.tick(clock) else null
             val latest = gemini.expression()
             val shown = when {
                 mood == Mood.ASLEEP -> null
@@ -447,6 +449,9 @@ fun Face(
             if (settings.focusing() && mood == Mood.IDLE) targetGlow *= 0.85f
 
             // The expression or idle move shapes the pose (see Expressions.kt)
+            // Pose order: operational mood first, then emotion blend, then the legacy move.
+            val emotionBlend = if (emotionState != null && emotionState.current != Emotion.NEUTRAL) (gemini.emotionIntensity * settings.emotionAnimationIntensity).coerceIn(0f, 1.5f) else 0f
+            if (emotionBlend > 0f) { targetGrow = 1f + (targetGrow - 1f) * (1f + 0.25f * emotionBlend); targetGlow *= 1f + 0.15f * emotionBlend }
             val pose = Pose(targetGrow, targetSquint, targetGlow)
             if (shown != null) MOVES[shown.first]?.invoke(shown.second, pose)
             targetGrow = pose.grow
