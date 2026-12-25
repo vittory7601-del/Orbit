@@ -129,6 +129,10 @@ class Settings(context: Context) {
     var allowInterrupt by switch("allowInterrupt", true)  // talk over Orbit mid-sentence
     var webSearch by switch("webSearch", true)        // Gemini may search the web
     var expressions by switch("expressions", true)    // Gemini shows feelings with the eyes
+    var emotionEnabled by switch("emotionEnabled", true) // emotional system on/off
+    var emotionAnimationIntensity by number("emotionAnimationIntensity", 1f)
+    var emotionSpontaneousFrequency by number("emotionSpontaneousFrequency", 0.5f)
+    var emotionSounds by switch("emotionSounds", true)
     var greet by switch("greet", true)                // say hello when you sit down
     var greetAfter by number("greetAfter", 10f)       // minutes away before it greets you
     var wakeWordOn by switch("wakeWordOn", false)     // start talking by saying the wake phrase
