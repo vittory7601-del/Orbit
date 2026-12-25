@@ -75,7 +75,7 @@ jobs:
   # keeps Orbit's memories and settings). The key comes from the repository's encrypted secrets and
   # is deleted at the end. Pull requests never see secrets, so this doesn't run for them.
   release:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
