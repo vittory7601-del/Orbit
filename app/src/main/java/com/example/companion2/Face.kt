@@ -146,8 +146,8 @@ fun Face(
     onTap: () -> Unit,
     onDoubleTap: () -> Unit,
     onLongPress: () -> Unit,
-    onSwipe: (Int) -> Unit  // a stroke across the eyes: -1 = right to left, 1 = left to right,
-    emotions: EmotionController? = null
+    emotions: EmotionController? = null,
+    onSwipe: (Int) -> Unit  // a stroke across the eyes: -1 = right to left, 1 = left to right
 ) {
     // Today's occasion (birthday, holiday), shown for a while at start-up and when you arrive
     val startedAt = remember { System.currentTimeMillis() }
