@@ -166,9 +166,10 @@ fun Face(
             detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
         }
     ) {
-        RobottinoLabFace(
+        RobottinoLab3dFace(
             snapshot = snapshot,
             settings = labSettings,
+            lab3dSettings = settings.lab3dSettings(),
             modifier = Modifier.fillMaxSize(),
             secondary = mixed?.secondary,
             primaryWeight = 1f - mixedWeight,
