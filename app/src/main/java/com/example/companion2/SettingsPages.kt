@@ -63,7 +63,7 @@ fun EmotionSettingsPage(settings: Settings, emotions: EmotionController?, onPrev
             settings.emotionAnimationIntensity = next.animationIntensity
             settings.emotionSpontaneousFrequency = next.spontaneousFrequency
             settings.emotionSounds = next.soundsEnabled
-            emotions?.updateSettings(next)
+            emotions?.updateSettings(next, personalityPrompt = settings.personality, nowMs = System.currentTimeMillis())
         },
         onPreviewEmotion = onPreviewEmotion,
         onPreviewOperationalState = { operational -> Mood.entries.firstOrNull { it.name == operational.name }?.let { emotions?.setOperationalMood(it, System.currentTimeMillis()) } }
