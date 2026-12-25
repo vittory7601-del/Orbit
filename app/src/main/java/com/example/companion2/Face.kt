@@ -129,6 +129,58 @@ class FaceTracker {
 @Composable
 fun Face(
     tracker: FaceTracker,
+    mic: MicLevel,
+    gemini: GeminiLive,
+    settings: Settings,
+    neck: Neck,
+    sounds: Sounds,
+    weather: Weather?,
+    music: MusicControl,
+    isAsleep: () -> Boolean,
+    isPrivate: () -> Boolean,
+    isDozing: () -> Boolean,
+    isNight: () -> Boolean,
+    isWarm: () -> Boolean,
+    isOffline: () -> Boolean,
+    onTap: () -> Unit,
+    onDoubleTap: () -> Unit,
+    onLongPress: () -> Unit,
+    emotions: EmotionController? = null,
+    stroke: (Int) -> Unit = {},
+) {
+    val labSettings = settings.labFaceSettings()
+    if (labSettings.choice != OrbitFaceChoice.ROBOTTINO_LAB || emotions == null) {
+        OrbitOriginalFace(tracker, mic, gemini, settings, neck, sounds, weather, music, isAsleep, isPrivate, isDozing, isNight, isWarm, isOffline, onTap, onDoubleTap, onLongPress, emotions, stroke)
+        return
+    }
+    var clock by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { clock = System.currentTimeMillis(); delay(33L) } }
+    val ticked = emotions.tick(clock)
+    val resting = isAsleep() || isPrivate() || isDozing()
+    val snapshot = if (resting) ticked.copy(current = Emotion.RESTING, pose = Emotion.RESTING.pose, intensity = 60) else ticked
+    val mixed = if (resting) null else gemini.mixedEmotion?.resolved()
+    val mixedWeight = mixed?.let { (it.intensity / 100f).coerceIn(0f, 1f) } ?: 0f
+    androidx.compose.foundation.layout.Box(
+        Modifier.fillMaxSize().pointerInput(onTap, onDoubleTap, onLongPress) {
+            androidx.compose.foundation.gestures.detectTapGestures(onTap = { onTap() }, onDoubleTap = { onDoubleTap() }, onLongPress = { onLongPress() })
+        }
+    ) {
+        RobottinoLabFace(
+            snapshot = snapshot,
+            settings = labSettings,
+            modifier = Modifier.fillMaxSize(),
+            secondary = mixed?.secondary,
+            primaryWeight = 1f - mixedWeight,
+            secondaryWeight = mixedWeight,
+            timeMs = clock,
+            effectsEnabled = settings.emotionEnabled,
+        )
+    }
+}
+
+@Composable
+fun OrbitOriginalFace(
+    tracker: FaceTracker,
     mic: Microphone,
     gemini: GeminiLive,
     settings: Settings,
