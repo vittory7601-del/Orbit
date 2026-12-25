@@ -193,7 +193,7 @@ fun RobottinoLab3dFace(
                 cornerRadius = CornerRadius(s(0.025f), s(0.025f))
             )
 
-            val screenPath = Path().apply { addRoundRect(roundRect(g.screen, 0.070f)) }
+            val screenPath = Path().apply { addRoundRect(roundRect(g.screen, 0.040f)) }
             clipPath(screenPath) {
                 drawLab3dScreenFace(
                     geometry = g,
@@ -417,7 +417,7 @@ private fun DrawScope.drawLab3dScreenFace(
         } else {
             Color(0xFFF49AC1)
         }.copy(alpha = 0.18f + p.cheek * 0.34f)
-        listOf(0.315f, 0.685f).forEach { cx ->
+        listOf(0.335f, 0.665f).forEach { cx ->
             drawOval(
                 color = cheekColor,
                 topLeft = Offset(x(cx - 0.040f), y(0.318f)),
