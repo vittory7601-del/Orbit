@@ -57,7 +57,8 @@ const val PHOTO_RULES = "Describe only what you can clearly see in that photo. N
 class GeminiLive(
     private val settings: Settings,
     private val fallbackKey: String,
-    audio: AudioManager
+    audio: AudioManager,
+    private val emotions: EmotionController? = null
 ) {
     @Volatile var status = TAP_HINT
     private val client = OkHttpClient.Builder()
@@ -99,6 +100,10 @@ class GeminiLive(
     @Volatile private var expression: String? = null
     @Volatile private var expressionAt = 0L
     @Volatile private var expressionMs = EXPRESSION_MS
+    @Volatile var emotionIntensity = 0.6f
+    @Volatile private var lastUserText = ""
+    @Volatile private var lastEmotionVoiceAt = 0L
+    var onEmotionSound: ((EmotionSound, Int) -> Unit)? = null
 
     val active get() = (socket != null && !warm) || retryPending
     // Opening a conversation, not ready to talk yet (the eyes already look attentive)
@@ -251,7 +256,19 @@ class GeminiLive(
         lastActivity = System.currentTimeMillis()
     }
 
-    fun showExpression(name: String, ms: Int = MOVE_MS[name] ?: EXPRESSION_MS) {
+    fun applyEmotionResult(result: EmotionRequestResult) {
+        when (result) {
+            is EmotionRequestResult.EmotionApplied -> {
+                showExpression(result.decision.expression, result.decision.durationMs.toInt(), result.decision.intensity / 100f)
+                result.soundToPlay?.let { onEmotionSound?.invoke(it, result.decision.intensity) }
+            }
+            is EmotionRequestResult.LegacyGesture -> showExpression(result.name, result.durationMs.toInt(), result.intensity / 100f)
+            else -> Unit
+        }
+    }
+
+    fun showExpression(name: String, ms: Int = MOVE_MS[name] ?: EXPRESSION_MS, intensity: Float = 0.6f) {
+        emotionIntensity = intensity.coerceIn(0f, 1f)
         expression = name
         expressionMs = ms
         expressionAt = System.currentTimeMillis()
@@ -1025,6 +1042,7 @@ class GeminiLive(
                 "like that, it's just your name, never a question about options. "
         )
         append(settings.personality)
+        if (settings.emotionEnabled) append(emotionVoiceInstruction())
         append("\n\n$TRUTHFUL")
         if (wokenByName) {
             append(
@@ -1230,7 +1248,7 @@ class GeminiLive(
                         "expression", JSONObject()
                             .put("type", "string")
                             .put("enum", JSONArray(EXPRESSIONS))
-                    )
+                    ).put("intensity", JSONObject().put("type", "number").put("description", "Optional strength from 0 to 1")).put("durationMs", JSONObject().put("type", "integer").put("description", "Optional duration in milliseconds"))
                 )
                 .put("required", JSONArray().put("expression"))
         )
@@ -1274,6 +1292,7 @@ class GeminiLive(
         content.optJSONObject("inputTranscription")?.optString("text")?.let { words ->
             addToTranscript("Them", words)
             ConvoLog.heard(words)
+            if (settings.emotionEnabled && settings.expressions && words.isNotBlank() && words != lastUserText) { lastUserText = words; emotions?.let { applyEmotionResult(it.requestLocalFallback(words, System.currentTimeMillis())) } }
             if (words.isNotBlank()) {  // real words, not just a noise: now it waits for the reply
                 lastActivity = System.currentTimeMillis()
                 if (!speaker.busy()) waitingForReply = true
@@ -1440,8 +1459,13 @@ class GeminiLive(
             }
             when (name) {
                 "express" -> {
-                    val chosen = args.optString("expression")
-                    if (chosen in EXPRESSIONS) showExpression(chosen)
+                    val chosen = args.optString("expression").ifBlank { args.optString("name") }
+                    val intensity = if (args.has("intensity")) args.optDouble("intensity", 0.6).toFloat() else null
+                    val durationMs = when { args.has("durationMs") -> args.optInt("durationMs"); args.has("duration") -> args.optInt("duration"); else -> 0 }
+                    if (chosen in EXPRESSIONS && settings.expressions) {
+                        if (settings.emotionEnabled && emotions != null) applyEmotionResult(emotions.requestFromGemini(chosen, intensity?.let { (it * 100).toInt() }, durationMs.takeIf { it > 0 }?.toLong(), System.currentTimeMillis()))
+                        else showExpression(chosen, if (durationMs > 0) durationMs else MOVE_MS[chosen] ?: EXPRESSION_MS, intensity ?: 0.6f)
+                    }
                 }
                 "set_hobby" -> {
                     val newHobby = args.optString("hobby").trim()
