@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity() {
         ConvoLog.init(filesDir)
         ConvoLog.enabled = settings.convoLogOn
         // Test builds may fall back to your own key from local.properties; published builds never do
-        emotions = EmotionController(EmotionEngine(), EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds), personalityPrompt = settings.personality, nowMs = System.currentTimeMillis())
+        emotions = EmotionController(EmotionEngine()); emotions.updateSettings(EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds), personalityPrompt = settings.personality, nowMs = System.currentTimeMillis())
         gemini = GeminiLive(
             settings,
             if (BuildConfig.DEBUG) BuildConfig.GEMINI_API_KEY else "",
@@ -408,7 +408,7 @@ class MainActivity : ComponentActivity() {
                 applyHanging()
                 if (settings.emotionEnabled && !asleep && !showSettings) {
                     emotions.updateSettings(EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds), personalityPrompt = settings.personality, nowMs = System.currentTimeMillis())
-                    val autonomy = planAutonomousEmotion(AutonomyContext(enabled = settings.emotionEnabled, spontaneousFrequency = settings.emotionSpontaneousFrequency, mood = Mood.IDLE, conversationActive = gemini.active, asleepOrPrivate = asleep, focusing = false, musicPlaying = false, timerDueSoon = false, hushed = false, warmOrBatterySaving = false, personPresent = true, idleForMs = 60000L, lastAutonomousAtMs = 0L), nowMs = System.currentTimeMillis()); if (autonomy is AutonomyAction.ShowEmotion) gemini.applyEmotionResult(emotions.requestLocal(EmotionRequest(autonomy.emotion), nowMs = System.currentTimeMillis()))
+                    val autonomy = planAutonomousEmotion(AutonomyContext(enabled = settings.emotionEnabled, spontaneousFrequency = settings.emotionSpontaneousFrequency, mood = Mood.IDLE, conversationActive = gemini.active, asleepOrPrivate = asleep, focusing = false, musicPlaying = false, timerDueSoon = false, hushed = false, warmOrBatterySaving = false, personPresent = true, idleForMs = 60000L, lastAutonomousAtMs = 0L), nowMs = System.currentTimeMillis()); if (autonomy is AutonomyAction.ShowEmotion) gemini.applyEmotionResult(emotions.requestLocal(EmotionRequest(Emotion.CURIOUS), nowMs = System.currentTimeMillis()))
                 }
                 delay(1000)
             }
