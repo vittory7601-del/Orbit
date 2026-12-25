@@ -53,6 +53,24 @@ import kotlinx.coroutines.delay
 
 // A group of finer settings that starts closed, so each page stays simple
 @Composable
+fun EmotionSettingsPage(settings: Settings, emotions: EmotionController?, onPreviewEmotion: (Emotion) -> Unit) {
+    var state by remember { mutableStateOf(EmotionSettingsState(enabled = settings.emotionEnabled, animationIntensity = settings.emotionAnimationIntensity, spontaneousFrequency = settings.emotionSpontaneousFrequency, soundsEnabled = settings.emotionSounds)) }
+    EmotionSettingsSection(
+        settings = state,
+        onSettingsChange = { next ->
+            state = next
+            settings.emotionEnabled = next.enabled
+            settings.emotionAnimationIntensity = next.animationIntensity
+            settings.emotionSpontaneousFrequency = next.spontaneousFrequency
+            settings.emotionSounds = next.soundsEnabled
+            emotions?.updateSettings(next)
+        },
+        onPreviewEmotion = onPreviewEmotion,
+        onPreviewOperationalState = { operational -> Mood.entries.firstOrNull { it.name == operational.name }?.let { emotions?.setOperationalMood(it, System.currentTimeMillis()) } }
+    )
+}
+
+@Composable
 fun MoreOptions(label: String, startOpen: Boolean = false, content: @Composable () -> Unit) {
     var open by remember { mutableStateOf(startOpen) }
     Row(
