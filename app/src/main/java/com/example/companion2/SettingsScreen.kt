@@ -132,6 +132,7 @@ private val SECTIONS = listOf(
     Section("Eyes", "How Orbit looks. Your changes show live."),
     Section("Music", "Just ask. Tap Orbit, hold up a hand or cover its eyes to stop."),
     Section("Privacy", "What it sees and what it remembers."),
+    Section("Emotions", "How Orbit feels and reacts", "❤"),
     Section("Device", "Your key, starting by itself, the neck, and phone care.")
 )
 
@@ -155,6 +156,8 @@ fun SettingsScreen(
     onHatch: () -> Unit,
     onTryMove: (IdleMove) -> Unit,
     onFindScreen: () -> Unit,
+    emotions: EmotionController? = null,
+    onPreviewEmotion: (Emotion) -> Unit = {},
     onClose: () -> Unit
 ) {
     // Opens on Orbit, or on Device if there's no key yet (that's where it goes)
@@ -198,6 +201,7 @@ fun SettingsScreen(
                             SettingsPage(Modifier.fillMaxSize()) {
                                 when (name) {
                                     "Orbit" -> OrbitPage(settings, mic, gemini, wake, life, sounds, weather, gestures, onHatch, onTryMove)
+                            "Emotions" -> EmotionSettingsPage(settings, emotions, onPreviewEmotion)
                                     "Music" -> MusicPage(settings, player)
                                     "Privacy" -> PrivacyPage(settings, people, calendar)
                                     else -> DevicePage(settings, gemini, heat, neck, desk, peers, player, onFindScreen)
