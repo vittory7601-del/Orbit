@@ -158,6 +158,7 @@ fun SettingsScreen(
     onFindScreen: () -> Unit,
     emotions: EmotionController? = null,
     onPreviewEmotion: (Emotion) -> Unit = {},
+    onPreviewFace: () -> Unit = {},
     onClose: () -> Unit
 ) {
     // Opens on Orbit, or on Device if there's no key yet (that's where it goes)
@@ -201,7 +202,7 @@ fun SettingsScreen(
                             SettingsPage(Modifier.fillMaxSize()) {
                                 when (name) {
                                     "Orbit" -> OrbitPage(settings, mic, gemini, wake, life, sounds, weather, gestures, onHatch, onTryMove)
-                            "Emotions" -> EmotionSettingsPage(settings, emotions, onPreviewEmotion)
+                            "Emotions" -> EmotionSettingsPage(settings, emotions, onPreviewEmotion, onPreviewFace)
                                     "Music" -> MusicPage(settings, player)
                                     "Privacy" -> PrivacyPage(settings, people, calendar)
                                     else -> DevicePage(settings, gemini, heat, neck, desk, peers, player, onFindScreen)
