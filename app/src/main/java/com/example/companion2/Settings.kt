@@ -467,7 +467,27 @@ class Settings(context: Context) {
         journal = (journalNotes() + line).takeLast(30).joinToString("\n")
     }
 
-    // The eye look as a short text code, to share with other Orbit owners
+var faceChoice by text("faceChoice", OrbitFaceChoice.ROBOTTINO_LAB.id)
+    var labFaceMode by text("labFaceMode", LabFaceMode.CON_VISO.id)
+    var labPaletteId by text("labPaletteId", LabSkinPalette.DEFAULT.id)
+    var labPaletteCustomHex by text("labPaletteCustomHex", "")
+
+    fun labFaceSettings(): LabFaceSettings = LabFaceSettings(
+        choice = OrbitFaceChoice.fromId(faceChoice),
+        mode = LabFaceMode.fromId(labFaceMode),
+        paletteId = labPaletteId,
+        customPaletteHex = labPaletteCustomHex.ifBlank { null },
+    ).normalized()
+
+    fun applyLabFaceSettings(value: LabFaceSettings) {
+        val normalized = value.normalized()
+        faceChoice = normalized.choice.id
+        labFaceMode = normalized.mode.id
+        labPaletteId = normalized.paletteId
+        labPaletteCustomHex = normalized.customPaletteHex.orEmpty()
+    }
+
+// The eye look as a short text code, to share with other Orbit owners
     fun eyeLookCode(): String = "ORBIT-EYES:" + org.json.JSONObject()
         .put("holo", holographic).put("size", eyeSize).put("ring", ringThickness)
         .put("fringes", fringes).put("fringeSize", fringeSize).put("fringeSpeed", fringeSpeed)
